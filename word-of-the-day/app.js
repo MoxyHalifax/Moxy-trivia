@@ -102,7 +102,7 @@ function renderQuiz(t) {
   qs.forEach((_, n) => { if (t >= cueTime(`q${n + 1}`)) i = n; });
   const tOutro = cueTime("outro");
   if (i < 0 || t >= tOutro) {
-    $("qlabel").textContent = i < 0 ? "Friday quiz" : "Final score?";
+    $("qlabel").textContent = i < 0 ? "Weekly quiz" : "Final score?";
     $("qdef").innerHTML = i < 0 ? '<div class="qbig">Quiz time! 🧠</div>' : '<div class="qbig">Comment your score! 👇</div>';
     $("qopts").style.visibility = "hidden"; $("qcount").textContent = "";
     return;
@@ -204,10 +204,12 @@ async function load() {
   data = null; mode = "idle";
   audio.pause();
   playBtn.textContent = "▶ Play"; playBtn.disabled = true;
-  document.documentElement.style.setProperty("--sweater", params.get("sweater") || sweaterFor(episode));
+  // a quiz wears the sweater of the week it covers (week 2 = episodes 8-12, week 3 = 13-17, ...)
+  const quizWeek = quizId ? parseInt(quizId.replace(/\D/g, ""), 10) : 0;
+  document.documentElement.style.setProperty("--sweater", params.get("sweater") || sweaterFor(quizWeek ? (quizWeek - 1) * 5 + 3 : episode));
   if (quizId) { document.body.classList.add("quiz"); $("quizbox").hidden = false; }
   $("episode").textContent = quizId
-    ? `${HANDLE} · Friday quiz`
+    ? `${HANDLE} · Weekly quiz`
     : renderFormat
     ? `${HANDLE} · Episode ${episode}`
     : `Episode ${episode}` + (episode === todayEp ? " · Today" : "");
